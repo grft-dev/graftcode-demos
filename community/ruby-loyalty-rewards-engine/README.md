@@ -117,7 +117,7 @@ The gateway then appears at <https://gateways.graftcode.com/>.
 <details>
 <summary>Public surface (exactly four methods)</summary>
 
-<img src="screenshots/vision-methods.png" alt="Graftcode Vision — method tree (exactly four methods)" width="900"/>
+<img src="screenshots/vision-methods.png?v=2" alt="Graftcode Vision — method tree (exactly four methods)" width="900"/>
 
 <img src="screenshots/Graftcode%20Vision%20portal.png" alt="Graftcode Vision — public surface" width="900"/>
 
@@ -128,7 +128,7 @@ The gateway then appears at <https://gateways.graftcode.com/>.
 
 `order_amount = 100`, `tier = "Gold"` (×2.0) → `200`.
 
-<img src="screenshots/GV%201.png" alt="earn_points" width="900"/>
+<img src="screenshots/GV%201.png?v=2" alt="earn_points" width="900"/>
 
 </details>
 
@@ -137,7 +137,7 @@ The gateway then appears at <https://gateways.graftcode.com/>.
 
 `lifetime_points = 100` is below the Silver threshold (1 000) → `Bronze`.
 
-<img src="screenshots/GV%202.png" alt="tier_for" width="900"/>
+<img src="screenshots/GV%202.png?v=2" alt="tier_for" width="900"/>
 
 </details>
 
@@ -146,7 +146,7 @@ The gateway then appears at <https://gateways.graftcode.com/>.
 
 Currency value at `1 point = 0.01`, rounded to cents. `points = 50` → `0.5`.
 
-<img src="screenshots/GV%203.png" alt="redeem_value" width="900"/>
+<img src="screenshots/GV%203.png?v=2" alt="redeem_value" width="900"/>
 
 </details>
 
@@ -156,7 +156,7 @@ Currency value at `1 point = 0.01`, rounded to cents. `points = 50` → `0.5`.
 `points >= 100` **and** `redeem_value(points) <= order_amount`. With `points = 50`
 the minimum balance is not met → `false`.
 
-<img src="screenshots/GV%204.png" alt="redeemable?" width="900"/>
+<img src="screenshots/GV%204.png?v=2" alt="redeemable?" width="900"/>
 
 </details>
 
