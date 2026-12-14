@@ -37,12 +37,17 @@ class LoyaltyRewardsEngine
 
   # Points earned for an order, scaled by the customer's tier.
   #
-  # @return [Integer]
+  # @param order_amount [Float] order total in currency units.
+  # @param tier [String] tier name (case-insensitive; unknown tiers fall back to Bronze).
+  # @return [Integer] whole points earned.
   def self.earn_points(order_amount, tier)
     (order_amount.to_f * multiplier_for(tier)).round
   end
 
   # Tier name for a lifetime point balance.
+  #
+  # @param lifetime_points [Integer] customer's lifetime point balance.
+  # @return [String] tier name ("Bronze", "Silver", "Gold" or "Platinum").
   def self.tier_for(lifetime_points)
     TIER_THRESHOLDS.each do |name, floor|
       return name if lifetime_points.to_i >= floor
@@ -52,12 +57,17 @@ class LoyaltyRewardsEngine
 
   # Currency value of a point balance, rounded to cents.
   #
-  # @return [Float]
+  # @param points [Integer] point balance to convert.
+  # @return [Float] redeemable currency value.
   def self.redeem_value(points)
     (points.to_i * POINT_VALUE).round(2)
   end
 
   # Whether a point balance can be applied to an order of the given amount.
+  #
+  # @param points [Integer] point balance to redeem.
+  # @param order_amount [Float] order total in currency units.
+  # @return [Boolean] true when the balance meets the minimum and its value fits the order.
   def self.redeemable?(points, order_amount)
     points.to_i >= MIN_REDEEM_POINTS && redeem_value(points) <= order_amount.to_f
   end

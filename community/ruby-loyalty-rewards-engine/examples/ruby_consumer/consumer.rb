@@ -4,18 +4,20 @@
 #
 # Prerequisites
 #   1. The gateway is running locally:  docker compose up   (serves ws://localhost:8080/ws)
-#   2. Install the generated Graft gem from the stable registry URL:
+#   2. Install the generated Graft gem. Copy the exact `gem install ...` command
+#      from Vision → RubyGems (http://localhost:8080/GV), since every gateway gets
+#      its own registry URL:
 #
-#        gem install graft-rubygems-loyalty-rewards-engine -v "1.0.0" \
-#          --source https://grft.dev/019eb6e2-ef80-7ea0-a331-25e430c3b2e1__graftcode
+#        gem install graft-rubygems-loyalty-rewards-engine -v "<VERSION>" \
+#          --source <REGISTRY_URL_FROM_VISION>
 #
 #      (or run `bundle install` using the Gemfile in this folder)
 #   3. Run this script:  ruby consumer.rb
 #
-# The install command is stable: run the gateway with `--gatewayName` (and
-# `--projectKey` for the portal) and the same registry URL is returned on every
-# redeploy, so this command never changes.
+# Run the gateway with `--gatewayName` (and `--projectKey` for the portal) and the
+# registry URL is the same on every redeploy, so the command never changes.
 
+require "bundler/setup"
 require "graft_rubygems_loyalty_rewards_engine"
 
 # Point the generated Graft client at the gateway WebSocket endpoint.

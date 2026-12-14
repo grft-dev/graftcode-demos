@@ -1,27 +1,34 @@
 # Loyalty Rewards Engine — Ruby, exposed via Graftcode Gateway
 
-A **plain Ruby** loyalty-points service. Four public class methods, no Sinatra,
-no Rails, no routes, no controllers, no OpenAPI. Graftcode Gateway analyses the
-Ruby module and exposes the public methods as a strongly-typed client any app can
-call.
+A **plain Ruby** loyalty-points service. Four public class methods, no Sinatra, no
+Rails, no routes, no controllers, no OpenAPI. Graftcode Gateway analyses the Ruby
+module and exposes the public methods as a strongly-typed client any app can call.
 
 > **Owner:** @Akshat111111
 
----
+## Prerequisites
+
+- **Docker** — the gateway image bundles Ruby 3.3 and `gg`; nothing else is needed.
+- *(Optional)* a **Project Key** from <https://portal.graftcode.com/> to register
+  the service on the Graftcode portal.
 
 ## Exposed API — `LoyaltyRewardsEngine`
 
 Exactly four **public class methods** (Ruby `snake_case`). Every helper is a
 `private_class_method` and the numeric rule constants are declared privately, so
-Vision shows precisely these four methods and nothing else. See
-[`screenshots/vision-methods.png`](screenshots/vision-methods.png).
+Vision shows precisely these four methods and nothing else.
 
-| Method | Signature | Returns |
-| --- | --- | --- |
-| `earn_points` | `earn_points(order_amount, tier)` | `Integer` |
-| `tier_for` | `tier_for(lifetime_points)` | `String` |
-| `redeem_value` | `redeem_value(points)` | `Float` |
-| `redeemable?` | `redeemable?(points, order_amount)` | `Boolean` |
+| Method | Signature | Param types | Returns |
+| --- | --- | --- | --- |
+| `earn_points` | `earn_points(order_amount, tier)` | `Float`, `String` | `Integer` |
+| `tier_for` | `tier_for(lifetime_points)` | `Integer` | `String` |
+| `redeem_value` | `redeem_value(points)` | `Integer` | `Float` |
+| `redeemable?` | `redeemable?(points, order_amount)` | `Integer`, `Float` | `Boolean` |
+
+The types come from the YARD `@param` / `@return` tags in
+[`lib/loyalty_rewards_engine.rb`](lib/loyalty_rewards_engine.rb): the gateway reads
+them and emits real `Float` / `String` / `Integer` / `Boolean` types in Vision
+instead of `any`.
 
 ### Rules
 
@@ -34,73 +41,23 @@ Vision shows precisely these four methods and nothing else. See
 
 Worked request/response pairs live in [`examples/`](examples/README.md).
 
----
+## Steps
 
-## Vision screenshots
+1. **Run the tests** (they execute during the image build):
 
-Graftcode Vision is the live introspection UI served by the gateway. The
-screenshots below prove the exposed surface and let you see each method run.
+   ```bash
+   docker build -f Dockerfile.test -t loyalty-rewards-engine:test .
+   ```
 
-### Public surface (exactly four methods)
+2. **Start the gateway** (WebSocket + Vision) on <http://localhost:8080>:
 
-The expanded tree view below is the primary evidence: `LoyaltyRewardsEngine`
-exposes only the four public class methods plus the implicit constructor. The
-private helper `multiplier_for` and the private constants `POINT_VALUE` /
-`MIN_REDEEM_POINTS` are not shown.
+   ```bash
+   docker compose up --build
+   ```
 
-<img src="screenshots/vision-methods.png" alt="Graftcode Vision — method tree (exactly four methods)" width="900"/>
-
-The collapsed overview panel lists the same members:
-
-<img src="screenshots/Graftcode%20Vision%20portal.png" alt="Graftcode Vision — public surface" width="900"/>
-
-### Case 1 — `earn_points(order_amount, tier)`
-
-Points earned for an order, scaled by the customer's tier multiplier and rounded
-to a whole point. Here `order_amount = 100`, `tier = 1` (a numeric tier falls
-back to the Bronze multiplier of ×1.0) → `100`.
-
-<img src="screenshots/GV%201.png" alt="earn_points" width="900"/>
-
-### Case 2 — `tier_for(lifetime_points)`
-
-Maps a lifetime point balance to its tier name. `lifetime_points = 100` is below
-the Silver threshold (1 000), so the result is `Bronze`.
-
-<img src="screenshots/GV%202.png" alt="tier_for" width="900"/>
-
-### Case 3 — `redeem_value(points)`
-
-Currency value of a point balance at `1 point = 0.01`, rounded to cents.
-`points = 50` → `0.5`.
-
-<img src="screenshots/GV%203.png" alt="redeem_value" width="900"/>
-
-### Case 4 — `redeemable?(points, order_amount)`
-
-Whether a redemption is allowed: `points >= 100` **and**
-`redeem_value(points) <= order_amount`. With `points = 50` the minimum balance is
-not met, so the result is `false`.
-
-<img src="screenshots/GV%204.png" alt="redeemable?" width="900"/>
-
----
-
-## Run it
-
-Docker is the only requirement to build and host the service.
-
-```bash
-# 1. Run the automated tests (they execute during the image build)
-docker build -f Dockerfile.test -t loyalty-rewards-engine:test .
-
-# 2. Start the gateway (WebSocket + Vision) on http://localhost:8080
-docker compose up --build
-```
-
-Open **Graftcode Vision** at <http://localhost:8080/GV> — you will see the four
-methods with their parameter and return types, plus a **Try it out** button and
-the RubyGems install command.
+3. **Open Graftcode Vision** at <http://localhost:8080/GV> — the four methods with
+   their typed parameters and return types, a **Try it out** button, and the
+   RubyGems install command.
 
 Local endpoints (container `80` → host `8080`):
 
@@ -110,125 +67,123 @@ Local endpoints (container `80` → host `8080`):
 | `http://localhost:8080/GV` | Graftcode Vision UI |
 | `http://localhost:8080/status` | Gateway status |
 
----
+### Call it from another app (RubyGems consumer)
 
-## Publish with a Project Key (stable registry URL)
+1. In **Vision → RubyGems**, copy the generated `gem install ...` command — every
+   gateway gets its own registry URL:
 
-Locally everything works without a key. To register the service under your
-project on the portal and get a **stable registry URL**, run the gateway with
-your Project Key (create one at <https://portal.graftcode.com/>) and a fixed
-`--gatewayName`:
+   ```bash
+   gem install graft-rubygems-loyalty-rewards-engine -v "<VERSION>" \
+     --source <REGISTRY_URL_FROM_VISION>
+   ```
+
+2. Set the host **before the first call**:
+
+   ```ruby
+   require "graft_rubygems_loyalty_rewards_engine"
+
+   GraftConfig.host = "ws://localhost:8080/ws"   # set BEFORE the first call
+
+   puts LoyaltyRewardsEngine.earn_points(100.0, "Gold")   # => 200
+   puts LoyaltyRewardsEngine.tier_for(12_500)             # => Gold
+   puts LoyaltyRewardsEngine.redeem_value(1_234)          # => 12.34
+   puts LoyaltyRewardsEngine.redeemable(1_000, 100.0)     # => true  (server method: redeemable?)
+   ```
+
+   A complete runnable consumer is in
+   [`examples/ruby_consumer/`](examples/ruby_consumer/consumer.rb).
+
+### Publish with a Project Key (stable registry URL)
+
+Run the gateway with your Project Key and a fixed `--gatewayName` to register the
+service on the portal and get a **stable registry URL** that survives redeploys:
 
 ```bash
 $env:GRAFTCODE_PROJECT_KEY="YOUR_PROJECT_KEY"   # PowerShell
 docker compose up --build                       # after uncommenting the command:/environment: block
 ```
 
-Or run the image directly:
-
-```bash
-docker run -p 8080:80 loyalty-rewards-engine:local \
-  gg . --runtime ruby --gatewayName loyalty-rewards-engine --projectKey YOUR_PROJECT_KEY
-```
-
 The gateway then appears at <https://gateways.graftcode.com/>.
-
-<img src="screenshots/Graftcode%20portal%20deployed.png" alt="Graftcode portal — gateway registered" width="900"/>
 
 > **Captured with `--projectKey`** (Project ID `019eb6e2-ef80-7ea0-a331-25e430c3b2e1`)
 > - Gateway name: **loyalty-rewards-engine**
-> - Stable registry URL: `https://grft.dev/019eb6e2-ef80-7ea0-a331-25e430c3b2e1__graftcode`
-> - Graft gem: `graft-rubygems-loyalty-rewards-engine` v`1.0.0`
+> - Example stable registry URL: `https://grft.dev/019eb6e2-ef80-7ea0-a331-25e430c3b2e1__graftcode`
 > - `--gatewayName` (find-or-create) keeps this URL identical on redeploy, so the
->   `gem install` command never changes.
+>   `gem install` command never changes. **Your** URL will differ — copy it from
+>   Vision → RubyGems.
 
----
+## Vision screenshots
 
-## Call it from another app (RubyGems consumer)
+<details>
+<summary>Public surface (exactly four methods)</summary>
 
-1. In Vision → **RubyGems**, copy the generated `gem install ...` command and run it:
+<img src="screenshots/vision-methods.png" alt="Graftcode Vision — method tree (exactly four methods)" width="900"/>
 
-```bash
-gem install graft-rubygems-loyalty-rewards-engine -v "1.0.0" \
-  --source https://grft.dev/019eb6e2-ef80-7ea0-a331-25e430c3b2e1__graftcode
-```
+<img src="screenshots/Graftcode%20Vision%20portal.png" alt="Graftcode Vision — public surface" width="900"/>
 
-2. Set the host **before the first call**:
+</details>
 
-```ruby
-require "graft_rubygems_loyalty_rewards_engine"
+<details>
+<summary>Case 1 — <code>earn_points(order_amount, tier)</code></summary>
 
-GraftConfig.host = "ws://localhost:8080/ws"   # set BEFORE the first call
+`order_amount = 100`, `tier = "Gold"` (×2.0) → `200`.
 
-puts LoyaltyRewardsEngine.earn_points(100.0, "Gold")   # => 200
-puts LoyaltyRewardsEngine.tier_for(12_500)             # => Gold
-puts LoyaltyRewardsEngine.redeem_value(1_234)          # => 12.34
-puts LoyaltyRewardsEngine.redeemable(1_000, 100.0)     # => true  (server method: redeemable?)
-```
+<img src="screenshots/GV%201.png" alt="earn_points" width="900"/>
 
-> The generated client method for the server-side `redeemable?` is `redeemable`
-> (the trailing `?` is dropped when the name crosses the wire).
+</details>
 
-A complete runnable consumer is in
-[`examples/ruby_consumer/`](examples/ruby_consumer/consumer.rb).
+<details>
+<summary>Case 2 — <code>tier_for(lifetime_points)</code></summary>
 
-### Verified output
+`lifetime_points = 100` is below the Silver threshold (1 000) → `Bronze`.
 
-Running `ruby examples/ruby_consumer/consumer.rb` against the running gateway
-returns output **identical to Vision**:
+<img src="screenshots/GV%202.png" alt="tier_for" width="900"/>
 
-```text
-earn_points(100.0, "Gold")  = 200
-tier_for(12500)            = Gold
-redeem_value(1234)         = 12.34
-redeemable?(1000, 100.0)   = true
-```
+</details>
 
-Because the registry URL is stable, **the install command does not change after
-a redeploy**.
+<details>
+<summary>Case 3 — <code>redeem_value(points)</code></summary>
 
----
+Currency value at `1 point = 0.01`, rounded to cents. `points = 50` → `0.5`.
 
-## Project layout
+<img src="screenshots/GV%203.png" alt="redeem_value" width="900"/>
 
-```
-.
-├── loyalty-rewards-engine.gemspec   # gem metadata (name, version, lib files)
-├── Gemfile                          # gemspec + minitest
-├── lib/
-│   └── loyalty_rewards_engine.rb    # the four public class methods
-├── test/
-│   └── test_loyalty_rewards_engine.rb
-├── examples/
-│   ├── README.md                    # request / response pairs
-│   └── ruby_consumer/               # generated-gem consumer (Gemfile + consumer.rb)
-├── Dockerfile                       # ruby:3.3-bookworm + gg, CMD gg . --runtime ruby
-├── Dockerfile.test                  # runs Minitest during the build
-├── docker-compose.yml               # 8080:80 + commented --projectKey/--gatewayName block
-├── screenshots/
-│   ├── vision-methods.png              # expanded tree: the four methods
-│   ├── Graftcode Vision portal.png     # method-list overview (4 methods)
-│   ├── GV 1.png – GV 4.png            # Try it out for each method
-│   ├── Graftcode portal deployed.png  # gateways.graftcode.com entry
-│   └── vision-text.txt                 # rendered Vision text (evidence)
-├── architecture.md
-└── README.md
-```
+</details>
 
-## Acceptance criteria
+<details>
+<summary>Case 4 — <code>redeemable?(points, order_amount)</code></summary>
 
-- [x] Exactly the four public class methods appear in Vision
-      (`earn_points`, `tier_for`, `redeem_value`, `redeemable?`) — see
-      [`screenshots/vision-methods.png`](screenshots/vision-methods.png); also
-      enforced by `test_exactly_four_public_class_methods_are_exposed`.
-- [x] Service starts with `--projectKey` (Project ID
-      `019eb6e2-ef80-7ea0-a331-25e430c3b2e1`) and registers in the portal as
-      gateway **loyalty-rewards-engine**.
-- [x] The generated gem installs and the Ruby consumer returns output identical
-      to Vision: `200`, `Gold`, `12.34`, `true`.
-- [x] The consumer's install command is unchanged after a redeploy — the registry
-      URL `https://grft.dev/019eb6e2-ef80-7ea0-a331-25e430c3b2e1__graftcode` was
-      captured identically on two consecutive runs.
+`points >= 100` **and** `redeem_value(points) <= order_amount`. With `points = 50`
+the minimum balance is not met → `false`.
+
+<img src="screenshots/GV%204.png" alt="redeemable?" width="900"/>
+
+</details>
+
+## Why this matters
+
+- **One module, no plumbing.** Gateway turns `LoyaltyRewardsEngine` into a callable
+  Graft; there is no router, controller, or hand-written schema to keep in sync.
+- **Strong typing, stated once.** The YARD `@param` / `@return` tags are the only
+  type source, and they surface as real `Float` / `String` / `Integer` types in
+  Vision — no more `any`.
+- **Any language.** The same Graft is installable from RubyGems, npm, NuGet, Maven,
+  PyPI, Packagist or MCP — because the contract lives in the gateway, not in a
+  framework.
+
+## Gotchas & Cleanup
+
+- **Unknown tiers fall back to Bronze.** A typo like `"diamond"` silently earns the
+  ×1.0 multiplier instead of raising.
+- **Inputs are not validated.** `order_amount`, `lifetime_points` and `points` are
+  coerced with `to_f` / `to_i`, so non-numeric or negative values become `0` rather
+  than erroring — validate at the boundary if real money is involved.
+- **`redeemable?` crosses the wire as `redeemable`** (the trailing `?` is dropped).
+- **Cleanup:** stop and remove the container:
+
+  ```bash
+  docker compose down
+  ```
 
 ---
 
