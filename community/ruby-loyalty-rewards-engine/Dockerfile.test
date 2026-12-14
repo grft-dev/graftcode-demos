@@ -1,0 +1,14 @@
+# Test image for the Loyalty Rewards Engine.
+#
+# The Minitest suite runs during `docker build`, so a failing test fails the build:
+#   docker build -f Dockerfile.test -t loyalty-rewards-engine:test .
+FROM ruby:3.3-bookworm
+
+WORKDIR /usr/app
+
+COPY . /usr/app/
+
+RUN bundle install
+
+# Run the Minitest suite inside the image build.
+RUN bundle exec ruby -Ilib -Itest test/test_loyalty_rewards_engine.rb

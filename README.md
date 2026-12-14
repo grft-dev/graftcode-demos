@@ -27,7 +27,7 @@ from the perf-lab system above.
 | [js-mcp-backend](community/js-mcp-backend/) | Plain JS module auto-exposed to Claude as MCP tools |
 | [loan-eligibility-engine](community/loan-eligibility-engine/) | Plain Java class exposed as a remotely callable service — no HTTP framework required |
 | [py-ai-backend](community/py-ai-backend/) | Python service exposed as an MCP server (local + gateway approaches) |
-| [py-node-loan-calculator](community/py-node-loan-calculator/) | Node storefront calling a Python method as a typed Graft (cross-language, runtime auto-detection) |
+| [ruby-loyalty-rewards-engine](community/ruby-loyalty-rewards-engine/) | Plain Ruby class with four public class methods exposed via Graftcode Gateway (`--runtime ruby`) — no framework, no routes |
 
 ### Official demos
 
@@ -48,7 +48,7 @@ community/                     External-contributor demos (see CONTRIBUTING.md)
   js-mcp-backend/             JS module → MCP tools
   loan-eligibility-engine/    Java class → callable service (no framework)
   py-ai-backend/              Python service → MCP server
-  py-node-loan-calculator/    Node storefront → Python Graft
+  ruby-loyalty-rewards-engine/ Ruby class → callable service (no framework)
 
 official/                     Graftcode-team demos (see CONTRIBUTING.md)
   perf-lab/                   Performance lab UI
