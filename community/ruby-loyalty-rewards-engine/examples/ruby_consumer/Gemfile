@@ -1,0 +1,14 @@
+source "https://rubygems.org"
+
+# The generated Graft gem, published by Graftcode Gateway to the registry URL
+# shown in Graftcode Vision (http://localhost:8080/GV → RubyGems tab).
+#
+# Every gateway gets its own registry URL, so copy the exact `gem install ...`
+# command from Vision → RubyGems and replace the `source:` below with your URL.
+# The value here is a concrete example captured from one project:
+#   gem install graft-rubygems-loyalty-rewards-engine -v "1.0.0" \
+#     --source https://grft.dev/019eb6e2-ef80-7ea0-a331-25e430c3b2e1__graftcode
+#
+# …or via Bundler:
+gem "graft-rubygems-loyalty-rewards-engine", "1.0.0",
+    source: "https://grft.dev/019eb6e2-ef80-7ea0-a331-25e430c3b2e1__graftcode"
