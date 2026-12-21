@@ -1,0 +1,6 @@
+target/
+.idea/
+*.iml
+
+# Never commit the Graftcode project key
+.env

@@ -1,0 +1,5 @@
+{
+  "method": "getPolicyLimit",
+  "request": { "country": "US", "category": "MEALS" },
+  "response": 75.0
+}

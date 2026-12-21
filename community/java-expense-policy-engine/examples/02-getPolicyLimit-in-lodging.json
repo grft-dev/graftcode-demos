@@ -1,0 +1,5 @@
+{
+  "method": "getPolicyLimit",
+  "request": { "country": "IN", "category": "LODGING" },
+  "response": 120.0
+}
