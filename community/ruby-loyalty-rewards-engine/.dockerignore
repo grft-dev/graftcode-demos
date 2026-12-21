@@ -1,0 +1,12 @@
+.git
+.gitignore
+.github
+vendor
+.bundle
+tmp
+log
+*.log
+Dockerfile*
+docker-compose*.yml
+*.md
+examples

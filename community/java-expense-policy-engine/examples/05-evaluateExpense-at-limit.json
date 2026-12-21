@@ -1,0 +1,12 @@
+{
+  "method": "evaluateExpense",
+  "request": {
+    "employeeName": "Jane Smith",
+    "country": "US",
+    "category": "MEALS",
+    "amount": 75.0,
+    "preApproved": false
+  },
+  "response": "APPROVED - 75.00 within MEALS limit of 75.00 for US",
+  "note": "Amount exactly at the limit is approved (inclusive boundary)."
+}

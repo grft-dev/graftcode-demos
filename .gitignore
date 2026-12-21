@@ -75,6 +75,7 @@ _Hypertube*.txt
 
 # Maven (Java demos)
 community/loan-eligibility-engine/target/
+community/java-expense-policy-engine/target/
 
 # Binary / build artefacts (graft tooling)
 Binaries/

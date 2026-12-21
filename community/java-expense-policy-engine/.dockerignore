@@ -1,0 +1,21 @@
+# Keep the build context minimal and deterministic.
+# Excluding target/ prevents stale host-side .class files from leaking into the image
+# (more effective than `mvn clean` inside the Dockerfile).
+target/
+
+# VCS / IDE
+.git/
+.gitignore
+.idea/
+*.iml
+
+# Secrets - the project key is injected at runtime, never built into the image
+.env
+.env.example
+
+# Docs & examples are not needed to build the module
+README.md
+architecture.md
+examples/
+claude_desktop_config.json
+*.png
