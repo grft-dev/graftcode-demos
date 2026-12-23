@@ -1,5 +1,7 @@
 import express from "express";
-import { LoanCalculator, GraftConfig } from "@graft/pypi-loan-service";
+import { loanCalculator, GraftConfig } from "@graft/pypi-loan-service";
+// gg v1.5+ groups classes by Python module: loan_calculator.py → loanCalculator.
+const { LoanCalculator } = loanCalculator;
 
 GraftConfig.host = process.env.GRAFT_HOST ?? "ws://localhost/ws";
 GraftConfig.stateless = true;
