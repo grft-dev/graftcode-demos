@@ -1,0 +1,14 @@
+services:
+  expense-policy-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: expense-policy-engine:1.0.0
+    container_name: graftcode_expense_policy_engine
+    environment:
+      # Loaded from .env at runtime. Passed to the Gateway as --projectKey.
+      - GC_PROJECT_KEY=${GC_PROJECT_KEY}
+    ports:
+      - "8080:80"   # Gateway RPC + MCP (http://localhost:8080/mcp) + Vision WebSocket
+      - "8081:81"   # Gateway HTTP stack (Graftcode Vision UI + /status)
+    restart: unless-stopped

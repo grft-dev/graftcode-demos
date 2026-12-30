@@ -1,0 +1,32 @@
+services:
+  loyalty-rewards-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: loyalty-rewards-engine:local
+    container_name: loyalty_rewards_engine
+    ports:
+      - "8080:80"
+    # The container CMD is:  gg . --runtime ruby
+    #
+    # --- Publish to the Graftcode portal (stable registry URL) ----------------
+    # 1. Create a project at https://portal.graftcode.com/ and copy its Project Key.
+    # 2. Export it:  $env:GRAFTCODE_PROJECT_KEY="YOUR_PROJECT_KEY"   (PowerShell)
+    # 3. Uncomment the command + environment blocks below, then:  docker compose up --build
+    #
+    #   --projectKey   registers the service under your project (portal visibility)
+    #   --gatewayName  find-or-create a stable gateway name, so the registry URL
+    #                  (and therefore the `gem install ...` command) is identical
+    #                  on every redeploy
+    #
+    # command:
+    #   - "gg"
+    #   - "."
+    #   - "--runtime"
+    #   - "ruby"
+    #   - "--gatewayName"
+    #   - "loyalty-rewards-engine"
+    #   - "--projectKey"
+    #   - "${GRAFTCODE_PROJECT_KEY}"
+    # environment:
+    #   GRAFTCODE_PROJECT_KEY: "${GRAFTCODE_PROJECT_KEY}"
