@@ -1,0 +1,6 @@
+{
+  "method": "requiresReceipt",
+  "request": { "country": "US", "category": "SOFTWARE", "amount": 10.0 },
+  "response": false,
+  "note": "Below the threshold and not LODGING/TRAVEL -> no receipt needed."
+}

@@ -1,0 +1,12 @@
+# syntax=docker/dockerfile:1
+#
+# Test-only image. Building it compiles the module and runs the full JUnit suite.
+# A successful build ("BUILD SUCCESS") is proof that the suite is green.
+#
+#   docker build -f Dockerfile.test -t expense-policy-engine:test .
+#
+FROM maven:3.9-eclipse-temurin-21
+WORKDIR /usr/app
+COPY pom.xml ./
+COPY src ./src
+RUN mvn -B test

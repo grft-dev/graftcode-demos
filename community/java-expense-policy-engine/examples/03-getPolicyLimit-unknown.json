@@ -1,0 +1,6 @@
+{
+  "method": "getPolicyLimit",
+  "request": { "country": "FR", "category": "MEALS" },
+  "response": 0.0,
+  "note": "Unknown country -> no limit is returned."
+}

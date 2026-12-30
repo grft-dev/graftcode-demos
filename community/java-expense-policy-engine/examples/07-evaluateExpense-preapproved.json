@@ -1,0 +1,12 @@
+{
+  "method": "evaluateExpense",
+  "request": {
+    "employeeName": "Jane Smith",
+    "country": "US",
+    "category": "MEALS",
+    "amount": 150.0,
+    "preApproved": true
+  },
+  "response": "APPROVED - 150.00 pre-approved above MEALS limit of 75.00 for US",
+  "note": "Pre-approved expenses may go up to 2x the standard limit."
+}
