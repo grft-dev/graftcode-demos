@@ -4,7 +4,7 @@
 
 | | |
 | --- | --- |
-| Gateway | `expense-policy-engine` v1.0.0 (Graftcode Gateway 1.5.2) |
+| Gateway | `expense-policy-engine` v1.0.0 (Graftcode Gateway 1.5.6) |
 | MCP endpoint | `http://localhost:8080/mcp` |
 | Host | Claude Desktop, bridged with `mcp-remote` (see [../claude_desktop_config.json](../claude_desktop_config.json)) |
 | Tools discovered | 3 — `getPolicyLimit`, `evaluateExpense`, `requiresReceipt` |
