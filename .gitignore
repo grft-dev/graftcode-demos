@@ -74,6 +74,7 @@ official/electric-company-be/GVFE/
 _Hypertube*.txt
 
 # Maven (Java demos)
+community/java-expense-policy-engine/target/
 community/loan-eligibility-engine/target/
 
 # Binary / build artefacts (graft tooling)

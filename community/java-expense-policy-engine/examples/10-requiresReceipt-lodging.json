@@ -1,0 +1,6 @@
+{
+  "method": "requiresReceipt",
+  "request": { "country": "US", "category": "LODGING", "amount": 5.0 },
+  "response": true,
+  "note": "LODGING and TRAVEL always require a receipt, regardless of amount."
+}
