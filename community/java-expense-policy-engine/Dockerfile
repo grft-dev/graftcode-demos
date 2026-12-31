@@ -16,8 +16,17 @@ RUN mvn -B clean package
 FROM maven:3.9-eclipse-temurin-21
 WORKDIR /usr/app
 COPY --from=build /usr/app/target/expense-policy-engine-1.0.0.jar /usr/app/expense-policy-engine-1.0.0.jar
-# Install the Graftcode Gateway (gg) from the official release channel.
-RUN curl -fsSL grft.dev/get/gg | sh && dpkg -i gg.deb && rm gg.deb
+
+# Install the Graftcode Gateway (gg) from the official GitHub release over HTTPS — the same
+# approach as the other community demos. No `curl | sh`, and no plain-HTTP download.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends wget curl ca-certificates \
+    && wget -O /tmp/gg.deb \
+       https://github.com/grft-dev/graftcode-gateway/releases/latest/download/gg_linux_amd64.deb \
+    && dpkg -i /tmp/gg.deb \
+    && rm /tmp/gg.deb \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 # --port (80)    : Gateway RPC + MCP (http://<host>:80/mcp) + Graftcode Vision WebSocket.
 # --httpPort (81): second HTTP stack serving Graftcode Vision UI and /status.

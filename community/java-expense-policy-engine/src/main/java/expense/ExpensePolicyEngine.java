@@ -37,15 +37,20 @@ public final class ExpensePolicyEngine {
     /**
      * Returns the per-expense limit (USD) for a country/category pair.
      *
-     * @param country  one of US, UK, DE, IN, SG, AU (case-insensitive)
+     * @param country  one of US, UK/GB, DE, IN, SG, AU (case-insensitive)
      * @param category one of MEALS, LODGING, TRAVEL, SOFTWARE, ENTERTAINMENT, OFFICE (case-insensitive)
-     * @return the rounded limit, or {@code 0.0} when the country or category is unknown
+     * @return the rounded limit in USD
+     * @throws IllegalArgumentException when the country or category is not recognised, so an
+     *         unknown input is never mistaken for a real limit
      */
     public static double getPolicyLimit(String country, String category) {
         String ctry = normalize(country);
         String cat = normalize(category);
-        if (!isKnownCountry(ctry) || !isKnownCategory(cat)) {
-            return 0.0;
+        if (!isKnownCountry(ctry)) {
+            throw new IllegalArgumentException("unknown country: " + country);
+        }
+        if (!isKnownCategory(cat)) {
+            throw new IllegalArgumentException("unknown category: " + category);
         }
         return round(baseLimit(cat) * countryMultiplier(ctry));
     }
@@ -54,9 +59,9 @@ public final class ExpensePolicyEngine {
      * Evaluates an expense against policy and returns an approve/decline decision.
      *
      * @param employeeName the employee the expense belongs to
-     * @param country      one of US, UK, DE, IN, SG, AU (case-insensitive)
+     * @param country      one of US, UK/GB, DE, IN, SG, AU (case-insensitive)
      * @param category     one of MEALS, LODGING, TRAVEL, SOFTWARE, ENTERTAINMENT, OFFICE (case-insensitive)
-     * @param amount       the expense amount in USD
+     * @param amount       the expense amount in USD; rounded to cents before it is compared
      * @param preApproved  whether the expense was pre-approved by a manager
      * @return a decision string starting with {@code APPROVED - } or {@code DECLINED - }
      */
@@ -75,36 +80,45 @@ public final class ExpensePolicyEngine {
         if (!isKnownCategory(cat)) {
             return "DECLINED - unsupported category: " + category;
         }
-        if (amount <= 0.0) {
-            return "DECLINED - invalid amount: " + money(amount);
+        double amt = round(amount);
+        if (amt <= 0.0) {
+            return "DECLINED - invalid amount: " + money(amt);
         }
 
         double limit = getPolicyLimit(ctry, cat);
-        if (amount <= limit) {
-            return "APPROVED - " + money(amount) + " within " + cat
+        if (amt <= limit) {
+            return "APPROVED - " + money(amt) + " within " + cat
                     + " limit of " + money(limit) + " for " + ctry;
         }
-        if (preApproved && amount <= limit * PRE_APPROVED_MULTIPLIER) {
-            return "APPROVED - " + money(amount) + " pre-approved above " + cat
+        if (preApproved && amt <= limit * PRE_APPROVED_MULTIPLIER) {
+            return "APPROVED - " + money(amt) + " pre-approved above " + cat
                     + " limit of " + money(limit) + " for " + ctry;
         }
-        return "DECLINED - " + money(amount) + " exceeds " + cat
+        return "DECLINED - " + money(amt) + " exceeds " + cat
                 + " limit of " + money(limit) + " for " + ctry;
     }
 
     /**
      * Reports whether a receipt is mandatory for an expense.
      *
-     * @param country  one of US, UK, DE, IN, SG, AU (case-insensitive)
+     * @param country  one of US, UK/GB, DE, IN, SG, AU (case-insensitive)
      * @param category one of MEALS, LODGING, TRAVEL, SOFTWARE, ENTERTAINMENT, OFFICE (case-insensitive)
      * @param amount   the expense amount in USD
      * @return {@code true} when a receipt is required, otherwise {@code false}
+     * @throws IllegalArgumentException when the country or category is not recognised, or the amount
+     *         is not positive, so an unsupported query is never read as "no receipt needed"
      */
     public static boolean requiresReceipt(String country, String category, double amount) {
         String ctry = normalize(country);
         String cat = normalize(category);
-        if (!isKnownCountry(ctry) || !isKnownCategory(cat) || amount <= 0.0) {
-            return false;
+        if (!isKnownCountry(ctry)) {
+            throw new IllegalArgumentException("unknown country: " + country);
+        }
+        if (!isKnownCategory(cat)) {
+            throw new IllegalArgumentException("unknown category: " + category);
+        }
+        if (amount <= 0.0) {
+            throw new IllegalArgumentException("invalid amount: " + money(amount));
         }
         if (cat.equals("LODGING") || cat.equals("TRAVEL")) {
             return true;
@@ -131,7 +145,7 @@ public final class ExpensePolicyEngine {
     private static double countryMultiplier(String country) {
         return switch (country) {
             case "US" -> 1.00;
-            case "UK" -> 1.10;
+            case "UK", "GB" -> 1.10;
             case "DE" -> 1.05;
             case "IN" -> 0.40;
             case "SG" -> 1.15;

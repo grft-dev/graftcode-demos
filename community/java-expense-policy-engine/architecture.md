@@ -49,7 +49,7 @@ Dockerfile (multi-stage)
  │     COPY pom.xml, src → mvn -B clean package   (JUnit suite runs here)
  └─ stage "runtime": maven:3.9-eclipse-temurin-21
        COPY expense-policy-engine-1.0.0.jar
-       install gg  (curl -fsSL grft.dev/get/gg | sh && dpkg -i gg.deb)
+       install gg  (wget the .deb from GitHub releases over HTTPS, then dpkg -i)
        CMD gg --modules …jar [--projectKey "$GC_PROJECT_KEY"]
 
 Dockerfile.test  : maven:3.9-eclipse-temurin-21 + src → mvn -B test  (BUILD SUCCESS == green)
@@ -60,9 +60,9 @@ Dockerfile.test  : maven:3.9-eclipse-temurin-21 + src → mvn -B test  (BUILD SU
 ```
 ExpensePolicyEngine
  ├─ PUBLIC  (⇒ MCP tools, exactly 3)
- │    getPolicyLimit(country, category) → double
+ │    getPolicyLimit(country, category) → double      (unknown input ⇒ error)
  │    evaluateExpense(employeeName, country, category, amount, preApproved) → String
- │    requiresReceipt(country, category, amount) → boolean
+ │    requiresReceipt(country, category, amount) → boolean   (unknown input ⇒ error)
  └─ PRIVATE (hidden from the tool list)
       baseLimit(category) · countryMultiplier(country) · isKnownCountry · isKnownCategory
       normalize · money · round
@@ -84,11 +84,11 @@ ExpensePolicyEngine
                   └───────────────┬───────────────┘
                                   │yes
                   ┌───────────────▼───────────────┐
-                  │ amount > 0?                    │──no───▶ DECLINED - invalid amount: …
+                  │ round(amount) > 0?             │──no───▶ DECLINED - invalid amount: …
                   └───────────────┬───────────────┘
                                   │yes
                   ┌───────────────▼───────────────┐
-                  │ amount ≤ limit?                │──yes──▶ APPROVED - … within … limit of …
+                  │ round(amount) ≤ limit?         │──yes──▶ APPROVED - … within … limit of …
                   └───────────────┬───────────────┘
                                   │no
                   ┌───────────────▼───────────────┐
@@ -102,7 +102,7 @@ ExpensePolicyEngine
 ## 6. `requiresReceipt` flow
 
 ```
-unknown country/category OR amount ≤ 0 ──▶ false
+unknown country/category OR amount ≤ 0 ──▶ error (IllegalArgumentException)
 LODGING or TRAVEL                       ──▶ true    (always)
 amount ≥ 25.00                          ──▶ true
 otherwise                               ──▶ false
@@ -118,6 +118,8 @@ otherwise                               ──▶ false
 | SOFTWARE | 500.00 | 550.00 | 525.00 | 200.00 | 575.00 | 550.00 |
 | ENTERTAINMENT | 150.00 | 165.00 | 157.50 | 60.00 | 172.50 | 165.00 |
 | OFFICE | 250.00 | 275.00 | 262.50 | 100.00 | 287.50 | 275.00 |
+
+`GB` is accepted as an alias for `UK` (multiplier 1.10).
 
 ## 8. Chained agent flow (acceptance criterion)
 

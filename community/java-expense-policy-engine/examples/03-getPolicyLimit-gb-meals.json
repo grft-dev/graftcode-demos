@@ -1,0 +1,6 @@
+{
+  "method": "getPolicyLimit",
+  "request": { "country": "GB", "category": "MEALS" },
+  "response": 82.50,
+  "note": "GB is accepted as an alias for UK. An unknown country/category raises an error instead."
+}

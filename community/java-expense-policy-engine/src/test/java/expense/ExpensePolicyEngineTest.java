@@ -2,6 +2,7 @@ package expense;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
@@ -59,19 +60,28 @@ class ExpensePolicyEngineTest {
         }
 
         @Test
-        void returnsZeroForUnknownCountry() {
-            assertEquals(0.0, ExpensePolicyEngine.getPolicyLimit("FR", "MEALS"));
+        void acceptsGbAsAnAliasForUk() {
+            assertEquals(82.50, ExpensePolicyEngine.getPolicyLimit("GB", "MEALS"));
         }
 
         @Test
-        void returnsZeroForUnknownCategory() {
-            assertEquals(0.0, ExpensePolicyEngine.getPolicyLimit("US", "GROCERY"));
+        void rejectsUnknownCountry() {
+            assertThrows(IllegalArgumentException.class,
+                    () -> ExpensePolicyEngine.getPolicyLimit("FR", "MEALS"));
         }
 
         @Test
-        void returnsZeroForNullInputs() {
-            assertEquals(0.0, ExpensePolicyEngine.getPolicyLimit(null, "MEALS"));
-            assertEquals(0.0, ExpensePolicyEngine.getPolicyLimit("US", null));
+        void rejectsUnknownCategory() {
+            assertThrows(IllegalArgumentException.class,
+                    () -> ExpensePolicyEngine.getPolicyLimit("US", "GROCERY"));
+        }
+
+        @Test
+        void rejectsNullInputs() {
+            assertThrows(IllegalArgumentException.class,
+                    () -> ExpensePolicyEngine.getPolicyLimit(null, "MEALS"));
+            assertThrows(IllegalArgumentException.class,
+                    () -> ExpensePolicyEngine.getPolicyLimit("US", null));
         }
     }
 
@@ -98,6 +108,20 @@ class ExpensePolicyEngineTest {
             assertEquals(
                     "DECLINED - 75.01 exceeds MEALS limit of 75.00 for US",
                     ExpensePolicyEngine.evaluateExpense("Jane Smith", "US", "MEALS", 75.01, false));
+        }
+
+        @Test
+        void roundsSubCentAmountDownBeforeComparing() {
+            assertEquals(
+                    "APPROVED - 75.00 within MEALS limit of 75.00 for US",
+                    ExpensePolicyEngine.evaluateExpense("Jane Smith", "US", "MEALS", 75.004, false));
+        }
+
+        @Test
+        void roundsSubCentAmountUpBeforeComparing() {
+            assertEquals(
+                    "DECLINED - 75.01 exceeds MEALS limit of 75.00 for US",
+                    ExpensePolicyEngine.evaluateExpense("Jane Smith", "US", "MEALS", 75.006, false));
         }
 
         @Test
@@ -211,19 +235,28 @@ class ExpensePolicyEngineTest {
         }
 
         @Test
-        void doesNotRequireReceiptForUnknownCountry() {
-            assertFalse(ExpensePolicyEngine.requiresReceipt("FR", "MEALS", 100.0));
+        void acceptsGbAsAnAliasForUk() {
+            assertTrue(ExpensePolicyEngine.requiresReceipt("GB", "LODGING", 5.0));
         }
 
         @Test
-        void doesNotRequireReceiptForUnknownCategory() {
-            assertFalse(ExpensePolicyEngine.requiresReceipt("US", "GROCERY", 100.0));
+        void rejectsUnknownCountry() {
+            assertThrows(IllegalArgumentException.class,
+                    () -> ExpensePolicyEngine.requiresReceipt("FR", "LODGING", 5000.0));
         }
 
         @Test
-        void doesNotRequireReceiptForNonPositiveAmount() {
-            assertFalse(ExpensePolicyEngine.requiresReceipt("US", "MEALS", 0.0));
-            assertFalse(ExpensePolicyEngine.requiresReceipt("US", "MEALS", -10.0));
+        void rejectsUnknownCategory() {
+            assertThrows(IllegalArgumentException.class,
+                    () -> ExpensePolicyEngine.requiresReceipt("US", "GROCERY", 100.0));
+        }
+
+        @Test
+        void rejectsNonPositiveAmount() {
+            assertThrows(IllegalArgumentException.class,
+                    () -> ExpensePolicyEngine.requiresReceipt("US", "MEALS", 0.0));
+            assertThrows(IllegalArgumentException.class,
+                    () -> ExpensePolicyEngine.requiresReceipt("US", "MEALS", -10.0));
         }
     }
 }
